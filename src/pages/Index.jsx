@@ -33,7 +33,6 @@ function VideoEmbed() {
             />
           </div>
           <p className="mt-6 text-center text-muted-foreground">
-            It's working! Your video is now embedded on this page.
           </p>
         </div>
       </div>
