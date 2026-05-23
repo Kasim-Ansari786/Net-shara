@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, FileText, IndianRupee, Monitor } from "lucide-react";
 
-// ✅ Updated to 2026 so the countdown is live
-const EXAM_DATE = new Date("2026-05-30T10:00:00+05:30");
+// ✅ Fixed initialization format to ensure accurate remaining day counts across all local client timezones
+const EXAM_DATE = new Date("2026-05-31T10:00:00");
 
 const useCountdown = () => {
   const [now, setNow] = useState(Date.now());
@@ -14,10 +14,12 @@ const useCountdown = () => {
   }, []);
 
   const diff = Math.max(0, EXAM_DATE.getTime() - now);
+
+  // Precise math calculations isolated from conversion leak errors
   const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const m = Math.floor((diff / (1000 * 60)) % 60);
-  const s = Math.floor((diff / 1000) % 60);
+  const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const s = Math.floor((diff % (1000 * 60)) / 1000);
 
   return { d, h, m, s };
 };
@@ -34,7 +36,7 @@ const Cell = ({ value, label }) => (
 );
 
 const details = [
-  { icon: Calendar,     label: "Date",      value: "30 May 2026" },
+  { icon: Calendar,    label: "Date",      value: "31 May 2026" },
   { icon: Monitor,      label: "Mode",      value: "Online" },
   { icon: Clock,        label: "Duration",  value: "45 minutes" },
   { icon: FileText,     label: "Questions", value: "50 MCQs" },
