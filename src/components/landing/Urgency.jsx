@@ -1,0 +1,28 @@
+import { Button } from "@/components/ui/button";
+
+const Urgency = () => {
+  return (
+    <section className="py-20 sm:py-28 bg-navy-deep text-ivory relative overflow-hidden">
+      <div className="absolute inset-0 bg-radial-gold opacity-40 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-px bg-gold-gradient" />
+      <div className="absolute bottom-0 left-0 w-full h-px bg-gold-gradient" />
+
+      <div className="relative container text-center max-w-3xl">
+        <div className="text-xs uppercase tracking-[0.3em] text-gold font-medium mb-5">Final Call</div>
+        <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl mb-6 leading-tight">
+          Not Everyone Gets In.<em className="not-italic text-gradient-gold"> </em>
+          <br />Only The <em className="not-italic text-gradient-gold">Exceptional Do.</em>
+        </h2>
+        <p className="text-ivory/75 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
+          If you believe you belong among the best, your journey starts here.
+        </p>
+        <Button asChild variant="gold" size="xl" className="text-base">
+          <a href="#register">Register For Entrance Test →</a>
+        </Button>
+        <p className="mt-5 text-xs text-ivory/50 uppercase tracking-[0.2em]">Exam Date: 31 May · Online · 45 minutes</p>
+      </div>
+    </section>
+  );
+};
+
+export default Urgency;
