@@ -42,17 +42,17 @@ const Hero = () => {
 
   const initializePlayer = () => {
     playerRef.current = new window.YT.Player(iframeContainerId, {
-      videoId: "KQOwpJoWsMo",
+      videoId: "bizkZf6Pc4E", // <-- Updated with your new YouTube Video ID
       playerVars: {
         autoplay: 1,
         mute: 1,
         loop: 1,
-        playlist: "KQOwpJoWsMo",
+        playlist: "bizkZf6Pc4E", // <-- Updated to support seamless looping for this video
         controls: 0,
         showinfo: 0,
         rel: 0,
         modestbranding: 1,
-        start: 0,
+        start: 6,
       },
       events: {
         onReady: (event) => {
@@ -61,7 +61,7 @@ const Hero = () => {
         },
         onStateChange: (event) => {
           if (event.data === window.YT.PlayerState.ENDED) {
-            event.target.seekTo(0);
+            event.target.seekTo(6);
             event.target.playVideo();
           }
         }
@@ -92,57 +92,55 @@ const Hero = () => {
     <section className="relative bg-hero-gradient text-ivory overflow-hidden min-h-screen flex flex-col justify-between">
       
       {/* =========================================================================
-          1. PHONE OPTIMIZED POPUP OVERLAY
+          1. HALF-SCREEN WIDE VIDEO POPUP OVERLAY
           ========================================================================= */}
       {!isVideoDismissed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-deep/80 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-navy-deep/65 backdrop-blur-md animate-fade-in">
           
-          {/* Main Card Wrapper: perfect width fit for mobile phones */}
-          <div className="relative w-full max-w-[340px] md:max-w-5xl bg-navy-deep rounded-2xl border border-gold/30 shadow-luxury overflow-hidden flex flex-col transition-all duration-300">
+          {/* Half-Screen Premium Container (Wider Layout Engine) */}
+          <div className="relative w-full max-w-5xl bg-navy-deep rounded-2xl border border-gold/30 shadow-luxury overflow-hidden flex flex-col">
             
             {/* Header row with Title and Mute toggle */}
-            <div className="flex items-center justify-between p-3 md:px-6 bg-navy-deep/95 border-b border-ivory/10 z-10">
+            <div className="flex items-center justify-between p-4 md:px-6 bg-navy-deep/95 border-b border-ivory/10 z-10">
               <div>
-                <h3 className="font-display font-bold text-xs md:text-base tracking-wide text-gradient-gold uppercase">
-                  A✦STAR Campus Experience
+                <h3 className="font-display font-bold text-sm md:text-base tracking-wide text-gradient-gold uppercase">
+                  A✦STAR Academy Campus Experience
                 </h3>
-                <p className="text-[9px] md:text-xs text-ivory/60">Take a virtual look inside our premium environment</p>
+                <p className="text-[10px] md:text-xs text-ivory/60">Take a virtual look inside our premium environment</p>
               </div>
               
               <div className="flex items-center gap-2">
                 {isPlayerReady && (
                   <button
                     onClick={toggleMute}
-                    className="p-1 md:p-2 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[10px] md:text-xs font-semibold uppercase tracking-wider px-2 md:px-3 flex items-center gap-1.5 hover:bg-gold hover:text-navy-deep transition-all duration-300"
+                    className="p-1.5 md:p-2 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[11px] md:text-xs font-semibold uppercase tracking-wider px-3 flex items-center gap-2 hover:bg-gold hover:text-navy-deep transition-all duration-300"
                   >
-                    {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                    <span>{isMuted ? "Unmute" : "Mute"}</span>
+                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                    <span>{isMuted ? "Unmute Audio" : "Mute Audio"}</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Video Container Box 
-                Added max-h-[60vh] on mobile so it never gets too tall on tall screens.
-            */}
-            <div className="relative w-full aspect-[9/16] max-h-[60vh] md:max-h-none md:aspect-video bg-black overflow-hidden flex items-center justify-center">
+            {/* Main Aspect Ratio Half-Screen Cinematic Screen Block */}
+            <div className="relative w-full aspect-video bg-black overflow-hidden">
               <div id={iframeContainerId} className="w-full h-full scale-102" />
             </div>
 
             {/* Action Bottom Layout Strip */}
-            <div className="p-3 md:p-5 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-3">
-              <span className="text-[11px] md:text-xs text-ivory/70 tracking-wide font-light hidden md:inline">
+            <div className="p-4 md:p-5 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-4">
+              <span className="text-xs text-ivory/70 tracking-wide font-light hidden sm:inline">
                 Live and Train Inside <span className="text-gold font-medium">Hotel Sahara Star, Mumbai</span>
               </span>
               
               <Button 
                 onClick={skipVideo}
                 variant="gold" 
-                size="sm"
-                className="font-semibold shadow-gold w-full md:w-auto ml-auto group text-xs px-4 py-2.5 flex items-center justify-center"
+                size="lg"
+                className="font-semibold shadow-gold ml-auto group text-xs md:text-sm px-6"
               >
                 <span>Skip & Explore Website</span>
-                <X className="h-3.5 w-3.5 ml-1.5 group-hover:rotate-90 transition-transform duration-300" />
+                <X className="h-4 w-4 ml-2 group-hover:rotate-90 transition-transform duration-300" />
               </Button>
             </div>
 
