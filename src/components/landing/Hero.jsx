@@ -8,29 +8,54 @@ import heroKitchen from "@/assets/hero-kitchen.jpg";
 const BROCHURE_URL =
   "https://drive.google.com/file/d/1RpZC_BRUyOWT8Oo-A9NZccY-lIxJtNck/view?usp=sharing";
 
+const DESKTOP_VIDEO_ID = "bizkZf6Pc4E";
+const MOBILE_VIDEO_ID = "gwHAkKf_xjY";
+
 const Hero = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isVideoDismissed, setIsVideoDismissed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   
   const playerRef = useRef(null);
   const iframeContainerId = "youtube-bg-player";
 
-  // Load YouTube IFrame API Script dynamically on mount
+  // Check device width to serve correct dimensions and videos
   useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    // Initial calculation
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Setup dynamic initialization management engine
+  useEffect(() => {
+    const initYT = () => {
+      if (window.YT && window.YT.Player) {
+        initializePlayer();
+      }
+    };
+
     if (!window.YT) {
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      const firstScriptTag = document.getElementsByTagName("script")[0];
-      if (firstScriptTag && firstScriptTag.parentNode) {
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      const existingScript = document.querySelector(`script[src="https://www.youtube.com/iframe_api"]`);
+      if (!existingScript) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName("script")[0];
+        if (firstScriptTag && firstScriptTag.parentNode) {
+          firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        }
       }
 
       window.onYouTubeIframeAPIReady = () => {
-        initializePlayer();
+        initYT();
       };
     } else {
-      initializePlayer();
+      initYT();
     }
 
     return () => {
@@ -38,30 +63,37 @@ const Hero = () => {
         playerRef.current.destroy();
       }
     };
-  }, []);
+  }, [isMobile]); // Re-initialize player correctly if device orientation or viewport shifts radically
 
   const initializePlayer = () => {
+    const safeOrigin = typeof window !== "undefined" ? window.location.origin : "";
+    const activeVideoId = isMobile ? MOBILE_VIDEO_ID : DESKTOP_VIDEO_ID;
+    const startTime = isMobile ? 1 : 6;
+
     playerRef.current = new window.YT.Player(iframeContainerId, {
-      videoId: "bizkZf6Pc4E", // <-- Updated with your new YouTube Video ID
+      videoId: activeVideoId,
       playerVars: {
         autoplay: 1,
         mute: 1,
         loop: 1,
-        playlist: "bizkZf6Pc4E", // <-- Updated to support seamless looping for this video
+        playlist: activeVideoId, 
         controls: 0,
         showinfo: 0,
         rel: 0,
         modestbranding: 1,
-        start: 6,
+        start: startTime,
+        playsinline: 1, 
+        origin: safeOrigin,
       },
       events: {
         onReady: (event) => {
           setIsPlayerReady(true);
+          event.target.mute(); 
           event.target.playVideo();
         },
         onStateChange: (event) => {
           if (event.data === window.YT.PlayerState.ENDED) {
-            event.target.seekTo(6);
+            event.target.seekTo(startTime);
             event.target.playVideo();
           }
         }
@@ -92,55 +124,68 @@ const Hero = () => {
     <section className="relative bg-hero-gradient text-ivory overflow-hidden min-h-screen flex flex-col justify-between">
       
       {/* =========================================================================
-          1. HALF-SCREEN WIDE VIDEO POPUP OVERLAY
+          1. DYNAMIC DEVICE-RESPONSIVE VIDEO POPUP OVERLAY
           ========================================================================= */}
       {!isVideoDismissed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-navy-deep/65 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-navy-deep/75 backdrop-blur-md animate-fade-in">
           
-          {/* Half-Screen Premium Container (Wider Layout Engine) */}
-          <div className="relative w-full max-w-5xl bg-navy-deep rounded-2xl border border-gold/30 shadow-luxury overflow-hidden flex flex-col">
+          {/* Container sizing engine:
+            - Desktop: max-w-5xl, widescreen appearance
+            - Mobile: narrow max-w-sm, perfectly mirroring a modern vertical smartphone screen 
+          */}
+          <div className={`relative w-full bg-navy-deep rounded-2xl border border-gold/40 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${
+            isMobile ? "max-w-xs sm:max-w-sm ring-4 ring-gold/10" : "max-w-5xl"
+          }`}>
             
             {/* Header row with Title and Mute toggle */}
-            <div className="flex items-center justify-between p-4 md:px-6 bg-navy-deep/95 border-b border-ivory/10 z-10">
+            <div className="flex items-center justify-between p-4 bg-navy-deep/95 border-b border-ivory/10 z-10">
               <div>
-                <h3 className="font-display font-bold text-sm md:text-base tracking-wide text-gradient-gold uppercase">
-                  A✦STAR Academy Campus Experience
+                <h3 className="font-display font-bold text-xs md:text-sm tracking-wide text-gradient-gold uppercase">
+                  A✦STAR Campus Tour
                 </h3>
-                <p className="text-[10px] md:text-xs text-ivory/60">Take a virtual look inside our premium environment</p>
+                <p className="text-[10px] text-ivory/60">Premium Experience</p>
               </div>
               
               <div className="flex items-center gap-2">
                 {isPlayerReady && (
                   <button
                     onClick={toggleMute}
-                    className="p-1.5 md:p-2 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[11px] md:text-xs font-semibold uppercase tracking-wider px-3 flex items-center gap-2 hover:bg-gold hover:text-navy-deep transition-all duration-300"
+                    className="p-1.5 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[10px] md:text-xs font-semibold uppercase tracking-wider px-2.5 flex items-center gap-1.5 hover:bg-gold hover:text-navy-deep transition-all duration-300"
                   >
-                    {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    <span>{isMuted ? "Unmute Audio" : "Mute Audio"}</span>
+                    {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                    <span>{isMuted ? "Unmute" : "Mute"}</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Main Aspect Ratio Half-Screen Cinematic Screen Block */}
-            <div className="relative w-full aspect-video bg-black overflow-hidden">
+            {/* Aspect Ratio Modifier Block:
+              - Uses aspect-[9/16] on mobile layouts to contain your mobile Shorts perfectly without awkward black borders.
+              - Uses aspect-video (16:9) on desktops.
+            */}
+            <div className={`relative w-full bg-black overflow-hidden select-none ${
+              isMobile ? "aspect-[9/16]" : "aspect-video"
+            }`}>
+              {/* Scale injection eliminates raw edge bleeding */}
               <div id={iframeContainerId} className="w-full h-full scale-102" />
             </div>
 
-            {/* Action Bottom Layout Strip */}
-            <div className="p-4 md:p-5 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-4">
-              <span className="text-xs text-ivory/70 tracking-wide font-light hidden sm:inline">
-                Live and Train Inside <span className="text-gold font-medium">Hotel Sahara Star, Mumbai</span>
-              </span>
+            {/* Action Bottom Strip Layout */}
+            <div className="p-3 md:p-4 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-2">
+              {!isMobile && (
+                <span className="text-xs text-ivory/70 tracking-wide font-light">
+                  Live & Train Inside <span className="text-gold font-medium">Hotel Sahara Star</span>
+                </span>
+              )}
               
               <Button 
                 onClick={skipVideo}
                 variant="gold" 
-                size="lg"
-                className="font-semibold shadow-gold ml-auto group text-xs md:text-sm px-6"
+                size="sm"
+                className="font-semibold shadow-gold w-full md:w-auto ml-auto group text-xs px-4 py-2"
               >
-                <span>Skip & Explore Website</span>
-                <X className="h-4 w-4 ml-2 group-hover:rotate-90 transition-transform duration-300" />
+                <span>Explore Website</span>
+                <X className="h-3.5 w-3.5 ml-2 group-hover:rotate-90 transition-transform duration-300" />
               </Button>
             </div>
 
@@ -151,30 +196,23 @@ const Hero = () => {
       {/* =========================================================================
           2. CORE WEBSITE MAIN COMPONENT LAYER
           ========================================================================= */}
-      {/* Background Media Engine Setup */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div className="absolute inset-0 opacity-100">
           <img
             src={heroKitchen}
-            alt="A-Star Academy student chefs training in a professional kitchen at Sahara Star"
+            alt="A-Star Academy student chefs training"
             className="absolute inset-0 h-full w-full object-cover"
             loading="eager"
             decoding="async"
             draggable={false}
           />
         </div>
-        
-        {/* Soft Contrast Overlays */}
         <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy-deep/40" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-deep/70 via-transparent to-navy-deep/80" />
       </div>
 
-      {/* Decorative luxury lighting */}
       <div className="absolute inset-0 bg-radial-gold opacity-40 pointer-events-none mix-blend-overlay z-10" />
-      <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-gold/10 blur-3xl pointer-events-none z-10" />
-      <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-gold/5 blur-3xl pointer-events-none z-10" />
 
-      {/* Structured Copy Wrapper Grid */}
       <div className="relative z-20 flex flex-col justify-between h-full flex-grow">
         
         {/* Top Navbar Row */}
@@ -182,22 +220,15 @@ const Hero = () => {
           <Brand to="/" priority />
           <div className="flex items-center gap-4 md:gap-8">
             <div className="hidden md:flex items-center gap-8 text-sm text-ivory/80">
-              <a href="#why" className="hover:text-gold transition-smooth">
-                Why A-Star
-              </a>
-              <a href="#exam" className="hover:text-gold transition-smooth">
-                Entrance Test
-              </a>
-              <a href="#faq" className="hover:text-gold transition-smooth">
-                FAQ
-              </a>
+              <a href="#why" className="hover:text-gold transition-smooth">Why A-Star</a>
+              <a href="#exam" className="hover:text-gold transition-smooth">Entrance Test</a>
+              <a href="#faq" className="hover:text-gold transition-smooth">FAQ</a>
             </div>
           </div>
         </div>
 
-        {/* Content Body split view layout */}
+        {/* Content Body Layout */}
         <div className="container py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
-          {/* Text Content Column */}
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/40 bg-navy-deep/40 backdrop-blur text-xs uppercase tracking-[0.2em] text-gold mb-6">
               <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse-gold" />
@@ -206,24 +237,11 @@ const Hero = () => {
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl leading-[1.05] mb-6">
               Not everyone gets in.{" "}
-              <em className="not-italic text-gradient-gold font-semibold">
-                Only the exceptional
-              </em>{" "}
-              do.
+              <em className="not-italic text-gradient-gold font-semibold">Only the exceptional</em> do.
             </h1>
 
             <p className="text-lg sm:text-xl text-ivory/85 max-w-xl mb-4 font-light leading-relaxed">
-              Selected through a highly competitive All-India Entrance
-              Examination, <span className="text-gold">A-Star Academy</span>{" "}
-              shapes future leaders of hospitality inside{" "}
-              <span className="text-gold">Hotel Sahara Star, Mumbai</span>.
-            </p>
-
-            <p className="text-base text-ivory/65 max-w-xl mb-8 leading-relaxed">
-              This is not just admission. This is selection.
-              <br />
-              We don’t simply look for students — we identify confidence,
-              communication, discipline, leadership, personality, and presence.
+              Selected through a highly competitive All-India Entrance Examination, <span className="text-gold">A-Star Academy</span> shapes future leaders of hospitality inside <span className="text-gold">Hotel Sahara Star, Mumbai</span>.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-10">
@@ -236,38 +254,21 @@ const Hero = () => {
                 </a>
               </Button>
             </div>
-
-            {/* Micro value highlights info matrix */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-ivory/80">
-              {[
-                "Learn Inside Hotel Sahara Star",
-                "Industry-Led Hospitality Education",
-                "Personality & Confidence Development",
-                "Career-Focused Training Environment",
-              ].map((text) => (
-                <div key={text} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
-                  <span>{text}</span>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Visual Stack Brand Badge Presentation */}
+          {/* Visual Presentation Stack */}
           <div className="relative">
             <div className="relative aspect-[4/5] max-w-md mx-auto">
               <div className="absolute inset-0 rounded-2xl bg-dark-card border border-gold/20 shadow-luxury overflow-hidden">
                 <img
                   src={saharaAtrium}
-                  alt="Sahara Star luxury hotel atrium — A-Star Academy campus"
+                  alt="Sahara Star luxury hotel atrium"
                   className="absolute inset-0 h-full w-full object-cover"
                   loading="lazy"
                   decoding="async"
-                  draggable={false}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/70 to-navy-deep/20" />
-                <div className="absolute inset-0 bg-radial-gold opacity-30 mix-blend-overlay" />
-
+                
                 <div className="relative h-full flex flex-col items-center justify-end p-8 text-center">
                   <div className="grid grid-cols-3 gap-3 mb-6">
                     <div className="h-16 w-16 rounded-xl bg-navy-deep/70 backdrop-blur border border-gold/30 flex items-center justify-center">
@@ -280,40 +281,7 @@ const Hero = () => {
                       <Building2 className="h-8 w-8 text-gold" />
                     </div>
                   </div>
-
-                  <div className="gold-divider-thick mx-auto mb-4" />
-
-                  <p className="font-display text-2xl text-ivory mb-1 leading-tight drop-shadow-lg">
-                    From Student
-                    <br />
-                    to Professional
-                  </p>
-                  <p className="text-sm text-ivory/80 mb-4">
-                    Learn where hospitality lives
-                  </p>
-
-                  <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-gold">
-                    <span>Hotel</span>
-                    <span className="h-1 w-1 rounded-full bg-gold" />
-                    <span>Retail</span>
-                    <span className="h-1 w-1 rounded-full bg-gold" />
-                    <span>Events</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Meta Badges */}
-              <div className="absolute -left-4 top-10 bg-ivory text-navy-deep rounded-lg shadow-elegant px-4 py-3 text-xs hidden sm:block">
-                <div className="text-elegant-grey uppercase tracking-wider text-[10px]">
-                  Powered by
-                </div>
-                <div className="font-display font-semibold">Sahara Star</div>
-              </div>
-
-              <div className="absolute -right-4 bottom-12 bg-gold-gradient text-navy-deep rounded-lg shadow-gold px-4 py-3 text-xs hidden sm:block">
-                <div className="font-bold text-base">Day Campus</div>
-                <div className="uppercase tracking-wider text-[8.6px]">
-                  Hotel Sahara Star
+                  <p className="font-display text-2xl text-ivory mb-1 leading-tight">From Student<br />to Professional</p>
                 </div>
               </div>
             </div>
@@ -323,12 +291,7 @@ const Hero = () => {
         {/* Bottom Trust Badge Ribbon */}
         <div className="border-t border-gold/15 bg-navy-deep/60 backdrop-blur">
           <div className="container py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm text-ivory/75 uppercase tracking-[0.2em]">
-            {[
-              "Degree Programmes",
-              "Diploma Programmes",
-              "Certificate Programmes",
-              "Culinary Workshops",
-            ].map((text, i) => (
+            {["Degree Programmes", "Diploma Programmes", "Certificate Programmes", "Culinary Workshops"].map((text, i) => (
               <span key={text} className="flex items-center gap-3">
                 <span>{text}</span>
                 {i < 3 && <span className="h-1 w-1 rounded-full bg-gold/60" />}
