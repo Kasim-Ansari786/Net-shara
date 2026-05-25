@@ -15,7 +15,7 @@ import { z } from "zod";
 import { registerStudent } from "../../../api";
 
 // ─── PayU payment link ───────────────────────────────────────────────────────
-const PAYU_LINK = "https://u.payu.in/PAYUMN/2raSPHLNDEcz";
+const PAYU_LINK = "https://u.payu.in/PAYUMN/TInRldsAHQfS";
 
 const schema = z.object({
   studentName: z.string().trim().min(2, "Min 2 characters").max(100),
