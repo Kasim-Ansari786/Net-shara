@@ -5,11 +5,13 @@ import Brand from "@/components/Brand";
 import saharaAtrium from "@/assets/sahara-star-atrium.jpg.jpeg";
 import heroKitchen from "@/assets/hero-kitchen.jpg";
 
+// Import your new mp4 asset directly into the component
+import mobileCampusVideo from "@/assets/ASA Rissa.mp4";
+
 const BROCHURE_URL =
   "https://drive.google.com/file/d/1RpZC_BRUyOWT8Oo-A9NZccY-lIxJtNck/view?usp=sharing";
 
 const DESKTOP_VIDEO_ID = "bizkZf6Pc4E";
-const MOBILE_VIDEO_ID = "gwHAkKf_xjY";
 
 const Hero = () => {
   const [isMuted, setIsMuted] = useState(true);
@@ -17,26 +19,56 @@ const Hero = () => {
   const [isVideoDismissed, setIsVideoDismissed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   
-  const playerRef = useRef(null);
+  const desktopPlayerRef = useRef(null);
+  const mobileVideoRef = useRef(null);
   const iframeContainerId = "youtube-bg-player";
 
-  // Check device width to serve correct dimensions and videos
+  // Handle dynamic viewport tracking
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
     
-    // Initial calculation
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Setup dynamic initialization management engine
+  // Initialize YouTube Iframe API exclusively for desktop screens
   useEffect(() => {
+    if (isMobile) return;
+
     const initYT = () => {
       if (window.YT && window.YT.Player) {
-        initializePlayer();
+        desktopPlayerRef.current = new window.YT.Player(iframeContainerId, {
+          videoId: DESKTOP_VIDEO_ID,
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            loop: 1,
+            playlist: DESKTOP_VIDEO_ID, 
+            controls: 0,
+            showinfo: 0,
+            rel: 0,
+            modestbranding: 1,
+            start: 6,
+            playsinline: 1,
+            origin: typeof window !== "undefined" ? window.location.origin : "",
+          },
+          events: {
+            onReady: (event) => {
+              setIsPlayerReady(true);
+              event.target.mute(); 
+              event.target.playVideo();
+            },
+            onStateChange: (event) => {
+              if (event.data === window.YT.PlayerState.ENDED) {
+                event.target.seekTo(6);
+                event.target.playVideo();
+              }
+            }
+          },
+        });
       }
     };
 
@@ -59,64 +91,38 @@ const Hero = () => {
     }
 
     return () => {
-      if (playerRef.current) {
-        playerRef.current.destroy();
+      if (desktopPlayerRef.current && typeof desktopPlayerRef.current.destroy === "function") {
+        desktopPlayerRef.current.destroy();
       }
     };
-  }, [isMobile]); // Re-initialize player correctly if device orientation or viewport shifts radically
+  }, [isMobile]);
 
-  const initializePlayer = () => {
-    const safeOrigin = typeof window !== "undefined" ? window.location.origin : "";
-    const activeVideoId = isMobile ? MOBILE_VIDEO_ID : DESKTOP_VIDEO_ID;
-    const startTime = isMobile ? 1 : 6;
-
-    playerRef.current = new window.YT.Player(iframeContainerId, {
-      videoId: activeVideoId,
-      playerVars: {
-        autoplay: 1,
-        mute: 1,
-        loop: 1,
-        playlist: activeVideoId, 
-        controls: 0,
-        showinfo: 0,
-        rel: 0,
-        modestbranding: 1,
-        start: startTime,
-        playsinline: 1, 
-        origin: safeOrigin,
-      },
-      events: {
-        onReady: (event) => {
-          setIsPlayerReady(true);
-          event.target.mute(); 
-          event.target.playVideo();
-        },
-        onStateChange: (event) => {
-          if (event.data === window.YT.PlayerState.ENDED) {
-            event.target.seekTo(startTime);
-            event.target.playVideo();
-          }
-        }
-      },
-    });
-  };
-
+  // Audio configuration toggling controller
   const toggleMute = () => {
-    if (playerRef.current && isPlayerReady) {
-      if (isMuted) {
-        playerRef.current.unMute();
-        setIsMuted(false);
-      } else {
-        playerRef.current.mute();
-        setIsMuted(true);
+    if (isMobile) {
+      if (mobileVideoRef.current) {
+        mobileVideoRef.current.muted = !mobileVideoRef.current.muted;
+        setIsMuted(mobileVideoRef.current.muted);
+      }
+    } else {
+      if (desktopPlayerRef.current && isPlayerReady) {
+        if (isMuted) {
+          desktopPlayerRef.current.unMute();
+          setIsMuted(false);
+        } else {
+          desktopPlayerRef.current.mute();
+          setIsMuted(true);
+        }
       }
     }
   };
 
   const skipVideo = () => {
     setIsVideoDismissed(true);
-    if (playerRef.current && isPlayerReady) {
-      playerRef.current.pauseVideo();
+    if (isMobile && mobileVideoRef.current) {
+      mobileVideoRef.current.pause();
+    } else if (desktopPlayerRef.current && isPlayerReady) {
+      desktopPlayerRef.current.pauseVideo();
     }
   };
 
@@ -124,54 +130,55 @@ const Hero = () => {
     <section className="relative bg-hero-gradient text-ivory overflow-hidden min-h-screen flex flex-col justify-between">
       
       {/* =========================================================================
-          1. DYNAMIC DEVICE-RESPONSIVE VIDEO POPUP OVERLAY
+          1. RESPONSIVE CAMPUS EXPERIENCE MEDIA MODAL OVERLAY
           ========================================================================= */}
       {!isVideoDismissed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-navy-deep/75 backdrop-blur-md animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-8 bg-navy-deep/80 backdrop-blur-md animate-fade-in">
           
-          {/* Container sizing engine:
-            - Desktop: max-w-5xl, widescreen appearance
-            - Mobile: narrow max-w-sm, perfectly mirroring a modern vertical smartphone screen 
-          */}
           <div className={`relative w-full bg-navy-deep rounded-2xl border border-gold/40 shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ${
-            isMobile ? "max-w-xs sm:max-w-sm ring-4 ring-gold/10" : "max-w-5xl"
+            isMobile ? "max-w-[340px] xs:max-w-xs ring-4 ring-gold/10" : "max-w-5xl"
           }`}>
             
-            {/* Header row with Title and Mute toggle */}
+            {/* Header row with Title and Mute Toggle Action */}
             <div className="flex items-center justify-between p-4 bg-navy-deep/95 border-b border-ivory/10 z-10">
               <div>
                 <h3 className="font-display font-bold text-xs md:text-sm tracking-wide text-gradient-gold uppercase">
-                  A✦STAR Campus Tour
+                  A✦STAR Campus Experience
                 </h3>
-                <p className="text-[10px] text-ivory/60">Premium Experience</p>
+                <p className="text-[10px] text-ivory/60">Take a virtual look inside</p>
               </div>
               
-              <div className="flex items-center gap-2">
-                {isPlayerReady && (
-                  <button
-                    onClick={toggleMute}
-                    className="p-1.5 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[10px] md:text-xs font-semibold uppercase tracking-wider px-2.5 flex items-center gap-1.5 hover:bg-gold hover:text-navy-deep transition-all duration-300"
-                  >
-                    {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                    <span>{isMuted ? "Unmute" : "Mute"}</span>
-                  </button>
-                )}
-              </div>
+              <button
+                onClick={toggleMute}
+                className="p-1.5 rounded-lg border border-gold/40 bg-navy-deep/40 text-gold text-[10px] md:text-xs font-semibold uppercase tracking-wider px-2.5 flex items-center gap-1.5 hover:bg-gold hover:text-navy-deep transition-all duration-300"
+              >
+                {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                <span>{isMuted ? "Unmute" : "Mute"}</span>
+              </button>
             </div>
 
-            {/* Aspect Ratio Modifier Block:
-              - Uses aspect-[9/16] on mobile layouts to contain your mobile Shorts perfectly without awkward black borders.
-              - Uses aspect-video (16:9) on desktops.
-            */}
+            {/* Video Presentation Layer */}
             <div className={`relative w-full bg-black overflow-hidden select-none ${
               isMobile ? "aspect-[9/16]" : "aspect-video"
             }`}>
-              {/* Scale injection eliminates raw edge bleeding */}
-              <div id={iframeContainerId} className="w-full h-full scale-102" />
+              {isMobile ? (
+                /* Native HTML5 video player implementation for fluid mobile playback */
+                <video
+                  ref={mobileVideoRef}
+                  src={mobileCampusVideo}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div id={iframeContainerId} className="w-full h-full scale-102" />
+              )}
             </div>
 
-            {/* Action Bottom Strip Layout */}
-            <div className="p-3 md:p-4 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-2">
+            {/* Action Bottom Layout Strip */}
+            <div className="p-3 bg-navy-deep/95 border-t border-ivory/10 flex items-center justify-between gap-2">
               {!isMobile && (
                 <span className="text-xs text-ivory/70 tracking-wide font-light">
                   Live & Train Inside <span className="text-gold font-medium">Hotel Sahara Star</span>
@@ -215,7 +222,6 @@ const Hero = () => {
 
       <div className="relative z-20 flex flex-col justify-between h-full flex-grow">
         
-        {/* Top Navbar Row */}
         <div className="container pt-6 flex items-center justify-between">
           <Brand to="/" priority />
           <div className="flex items-center gap-4 md:gap-8">
@@ -227,7 +233,6 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Content Body Layout */}
         <div className="container py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/40 bg-navy-deep/40 backdrop-blur text-xs uppercase tracking-[0.2em] text-gold mb-6">
@@ -256,7 +261,6 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Visual Presentation Stack */}
           <div className="relative">
             <div className="relative aspect-[4/5] max-w-md mx-auto">
               <div className="absolute inset-0 rounded-2xl bg-dark-card border border-gold/20 shadow-luxury overflow-hidden">
@@ -288,7 +292,6 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Bottom Trust Badge Ribbon */}
         <div className="border-t border-gold/15 bg-navy-deep/60 backdrop-blur">
           <div className="container py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm text-ivory/75 uppercase tracking-[0.2em]">
             {["Degree Programmes", "Diploma Programmes", "Certificate Programmes", "Culinary Workshops"].map((text, i) => (
